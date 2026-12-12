@@ -1,0 +1,481 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Administración del Hogar</title>
+<style>
+*{box-sizing:border-box}body{max-width:950px;margin:auto;padding:3%;background:#f6f5ef;color:#123e32;font:16px system-ui}h1{font: bold 36px Georgia}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #ccd6df;border-radius:9px;padding:10px;max-width:100%;margin:3px 0}button{cursor:pointer;font-weight:600}button:hover{outline:2px solid teal}section,form{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}article,form{border-radius:14px;background:white;padding:16px}article{flex:1}article:last-child,#submit{background:#175b44;color:white}b{display:block;font-size:clamp(18px,3vw,27px)}#name{flex:2;min-width:165px}#value,#opening{width:125px}table{border-collapse:collapse;width:100%;background:white}td,th{text-align:right;padding:9px;border-bottom:1px solid #123e321a;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}th,tfoot{background:#123e32;color:white}td button{padding:4px;font-size:13px;background:#ffffffbb}.c0{background:#dcf5de}.c1{background:#fff1aa}.c2{background:#ffded3}.c3{background:#c8eeec}dialog{border:none;border-radius:14px}img{display:block;max-width:83vw;max-height:80vh}details,footer{margin:20px 0}summary{cursor:pointer} [hidden]{display:none!important}
+@media(max-width:600px){body{font-size:14px}td,th{padding:6px 3px;font-size:13px}td:last-child{width:55px}article:last-child{flex-basis:100%}article{padding:11px}}
+@media print{form,button,footer,details,select{display:none}td{padding:4px}}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}nav button{flex:auto}.active,.box summary{background:#123e32;color:white}.box{background:white;border-radius:12px;overflow:hidden;margin:0}.box summary{padding:14px;font-weight:bold}.box td:last-child{width:35%;white-space:nowrap}#report{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr));gap:14px;align-items:start}.scroll{overflow:auto}#ledger{min-width:460px}#group,#item{flex:1 1 230px}#entry{border-top:4px solid #175b44}#entry input{border-color:#879cae}@media print{nav button:not(.active){display:none}nav button.active,#period{display:block}#report{display:block}.box{break-inside:avoid;margin:10px}th,.box summary{color:black}} 
+#cats,.grid{display:grid;width:100%;gap:10px;grid-template-columns:1fr 1fr}
+.grid{grid-template-columns:165px minmax(145px,2fr) 1fr 1fr 1fr}
+#entry label{font-size:13px;font-weight:650;min-width:0}
+#entry input,#cats select{width:100%;min-width:0;font-size:16px;font-weight:400;display:block}
+#cats button{padding:6px 10px;color:#175b44;background:#eef7f5;border:none}
+#entry #computed{background:#e2f4ed;color:#175b44;font-weight:bold}
+.grid.income{grid-template-columns:2fr 1fr}
+#ledger.expenses{min-width:630px}.expenses :is(td,th):nth-child(2){text-align:left;overflow-wrap:anywhere;max-width:250px}
+#newForm{max-width:340px;margin:0;padding:5px}#newForm input,#newForm strong{width:100%}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr 1fr}.grid label:nth-child(2){grid-column:span 2}.grid label:first-child{grid-column:span 1}}
+@media(max-width:530px){#cats,.grid,.grid.income{grid-template-columns:1fr 1fr}.grid label:first-child,.grid label:nth-child(2),.grid label:last-child{grid-column:1/-1}}
+
+#entry #tagLabel{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f4effb;color:#543881;border:1px solid #d5c3ee;border-radius:9px;font-size:15px;cursor:pointer}
+#entry #tagD{width:19px;height:19px;accent-color:#69419b}
+.badgeD{display:inline-block;background:#69419b;color:white;font:bold 14px system-ui;border-radius:6px;padding:3px 7px;margin-right:6px}
+#tithes article:last-child{background:#563885}#tithes p{line-height:1.5}
+#tithes h2{font-size:19px}#tithes td:last-child{width:auto;white-space:nowrap}
+#tithes td:nth-child(2),#tithes th:nth-child(2){text-align:left;overflow-wrap:anywhere}
+@media print{.badgeD,#tithes article:last-child{color:black}}
+#tithes #calculo td:last-child{text-align:right;font-weight:bold;width:35%}
+#calculo tr:nth-last-child(2){background:#ede7f5}#calculo tr:last-child{background:#563885;color:white;font-size:19px;font-weight:bold}
+@media print{#calculo tr:last-child{color:black}}#flowDetails td:last-child{width:auto;white-space:nowrap}#flowDetails td:first-child{text-align:left}
+#flowDetails .date{background:#123e32;color:white}#flowDetails .income{background:#d6f4e9;color:#095947}#flowDetails .expense{background:#ffebe2;color:#903818}#flowDetails .close{background:#e3edf5}#flowDetails tr:not(.plain){font-weight:bold}
+#flowButtons button{background:#175b44;color:white;margin:0 6px 12px 0}
+@media print{#flowDetails .date{color:black}#flowDetails tr{break-inside:avoid}}
+
+body{background:#dfc4a5;padding-top:20px}
+.brand{background:linear-gradient(110deg,#0b3027,#174e39);padding:18px 25px;display:flex;align-items:center;gap:22px;border-radius:20px;border-bottom:4px solid #c89a51;margin-bottom:18px;color:#fff4dd}
+.brand h1{font:normal clamp(26px,4vw,42px) Georgia;margin:7px 0}
+.brand em{color:#f6d69a;white-space:nowrap}
+.brand small{font:600 11px system-ui;letter-spacing:2px;color:#f6d69a}
+.brand p{margin:0;font:italic 16px Georgia}
+.brand button{background:transparent;color:inherit;border:1px solid #bda675;margin-left:auto;font-size:13px}
+.brand #crest{padding:0;margin:0;border:0;flex:none;cursor:zoom-in}
+#familyLogo{width:145px;max-height:none;filter:drop-shadow(0 5px 5px #041d1a88)}
+#seal{background:#fff9ed;text-align:center}
+#seal::backdrop{background:#06271ee0}
+#seal img{width:min(72vh,78vw);height:auto}
+nav button.active{box-shadow:inset 0 -3px #c89a51}
+#balances article{border:1px solid #ddcfb5}
+@media(max-width:700px){.brand{flex-direction:column;text-align:center;gap:9px;padding:14px}.brand button{margin:auto}#familyLogo{width:114px}}
+@media print{.brand{color:#123e32}.brand #crest{display:block}#familyLogo{width:90px}.brand em,.brand small{color:#75521e}}
+</style>
+<div id=gate><form id=signin style="max-width:420px;margin:8vh auto;display:grid"><h1>Administración del Hogar</h1><label>Correo <input type=email id=email autocomplete=username required></label><label>Contraseña <input type=password id=password autocomplete=current-password required></label><button>Iniciar sesión</button><p id=loginMsg role=status>Conectando…</p></form></div>
+<main hidden id=home><header class="brand"><button id=crest aria-label="Ampliar y descargar el emblema familiar" onclick="get('seal').showModal()"><img id=familyLogo alt="Emblema familiar" src="/hogar.svg"></button>
+<div><small>FINANZAS FAMILIARES</small><h1>Administración <em>del Hogar</em></h1><p>Proverbios 24:3-4</p></div>
+<button id=logout>Cerrar sesión</button></header>
+<dialog id=seal><img id=zoomLogo alt="Administración del Hogar"><a id=logoLink download="Administracion-del-Hogar.png">Descargar logo PNG</a> <button onclick="get('seal').close()">Cerrar</button></dialog><p id=cloudStatus role=status></p><button hidden id=retry>Reintentar guardado</button> <button onclick="location.reload()">Actualizar datos</button><nav id=tabs><button>Gastos</button><button>Ingresos</button><button>Flujo diario</button><button>Resumen</button><button>Diezmo</button></nav>
+<input type=date id=day aria-label=Fecha><button onclick="period.value='day';show(today())">Hoy</button>
+<select id=historyDates aria-label=Historial></select>
+<select id=period aria-label="Período"><option value=day>Día seleccionado</option><option value=month>Mes seleccionado</option><option value=all>Todo el historial</option></select>
+<p id=caption></p>
+<div id=tithes hidden>
+<table id=calculo><tbody>
+<tr><td>Saldo inicial</td><td id=inicioD></td></tr>
+<tr id=filaIngreso><td>Ingresos del período</td><td id=ingresoD></td></tr>
+<tr><td>Gastos considerados para diezmo</td><td id=incluidoD></td></tr>
+<tr><td>Gastos no considerados para diezmo</td><td id=markedSum></td></tr>
+<tr><td>Saldo final</td><td id=finalD></td></tr>
+<tr><td>Base del diezmo</td><td id=baseD></td></tr>
+<tr><td>Diezmo (10 %)</td><td id=due></td></tr></tbody></table>
+<p id=titheHint></p>
+<div id=titheBreakdown><h2>Gastos excluidos por apartado</h2><table><thead><tr><th>Apartado</th><th>Gastos</th><th>Total (Bs)</th></tr></thead><tbody id=byGroup></tbody></table>
+<h2>Detalle de gastos excluidos (−D)</h2><table><thead><tr><th>Fecha</th><th>Detalle</th><th>Total (Bs)</th></tr></thead><tbody id=markedRows></tbody></table></div></div>
+<section id=balances><article>Ingresos<b id=inc></b></article><article>Gastos<b id=out></b></article><article>Saldo final<b id=total></b></article></section>
+<form id=entry>
+<label id=incomeBox hidden style="width:100%">Tipo de ingreso
+<select id=incomeType style="display:block;width:100%">
+<option value="">Selecciona un tipo de ingreso</option>
+<option>Ingreso por QR</option><option>Ingreso efectivo</option><option>Ingreso emprendimiento</option>
+<option value="otro">Otro ingreso</option></select></label>
+<div id=cats>
+<div><label>Apartado<select id=group></select></label><button type=button id=plusGroup>+ Apartado</button></div>
+<div><label>Subapartado<select id=item></select></label><button type=button id=plusItem>+ Subapartado</button></div></div>
+<div class=grid id=grid>
+<label id=dateBox>Fecha<input required type=date id=when></label>
+<label>Detalle<input id=name maxlength=150></label>
+<label id=qtyBox>Cantidad<input id=qty inputmode=decimal value="1" required></label>
+<label><span id=costLabel>C.U. (Bs)</span><input required id=value inputmode=decimal placeholder="0,00"></label>
+<label id=sumBox>Total (Bs)<input readonly id=computed value="0,00"></label>
+</div>
+<select id=color aria-label=Resaltado><option value=1>Amarillo</option><option value=2>Rosado</option><option value=3>Turquesa</option></select>
+<label id=tagLabel><input type=checkbox id=tagD><span class=badgeD>−D</span>Excluir del diezmo</label>
+<button id=submit>Agregar</button><button type=button id=cancel hidden>Cancelar</button></form>
+<dialog id=newBox><form id=newForm><strong id=titleNew></strong><input required maxlength=80 id=newName placeholder="Nombre" autofocus><button>Guardar</button><button type=button onclick="get('newBox').close()">Cancelar</button></form></dialog>
+<p id=msg role=status></p>
+<div id=flowButtons hidden></div><div id=report></div><div class=scroll><table id=ledger><thead><tr id=head></tr></thead><tbody id=rows></tbody></table></div>
+<div id=flowBox hidden><h2>Detalle diario</h2><div id=flowDetails></div></div>
+<details><summary>Ajustar saldo inicial</summary><p>Este monto se aplica una sola vez antes del primer registro. Cada día comienza con el saldo del día anterior.</p><input id=opening inputmode=decimal><button id=set>Guardar saldo inicial</button></details>
+<footer><button id=export>Descargar respaldo</button> <button onclick="get('file').click()">Restaurar respaldo</button> <button onclick="print()">Imprimir</button><input type=file id=file hidden accept=".json"><p id=notice>Los registros se comparten con los miembros del hogar. Actualiza antes de editar y espera la confirmación de guardado.</p><label>Logo familiar en PNG <input type=file id=uploadLogo accept="image/png"></label></footer></main>
+
+<script>
+const get=id=>document.getElementById(id),day=get('day'),money=n=>(n/100).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2}),today=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+let data={start:0,list:[],extra:[]},edit=-1
+day.value=today()
+let revision,dirty=false,busy=false
+const statusCloud=get('cloudStatus')
+const demo=false
+function demoStore(path,method,body){
+ return new Promise((resolve,reject)=>{
+  const failure=()=>reject(new Error('No hay almacenamiento disponible. Usa una ventana normal y comprueba el espacio libre.'))
+  const open=indexedDB.open('hogar-prueba-v1',1)
+  open.onupgradeneeded=()=>open.result.createObjectStore('caja')
+  open.onerror=failure
+  open.onsuccess=()=>{
+   const db=open.result
+   const tx=db.transaction('caja',method==='GET'?'readonly':'readwrite')
+   const store=tx.objectStore('caja')
+   const req=store.get(1)
+   let row
+   tx.oncomplete=()=>{db.close();resolve(row)}
+   tx.onabort=()=>{db.close();failure()}
+   req.onsuccess=()=>{
+    row=req.result||{revision:0,datos:{start:0,list:[],extra:[]}}
+    if(method==='GET')return
+    if(row.revision!==body.revision){
+     reject(new Error('Hay cambios en otra pestaña. Descarga tu respaldo y recarga.'))
+     return
+    }
+    if(path==='/logo')row.logo=body.logo
+    else row.datos=body.datos
+    row.revision++
+    store.put(row,1)
+   }
+  }
+ })
+}
+if(demo){
+ get('logout').hidden=true
+ get('signin').hidden=true
+ get('gate').append(get('loginMsg'))
+ get('notice').textContent='Prueba sin contraseña. Los datos solo se guardan en este navegador. Descarga respaldos antes de cambiar de dispositivo o borrar los datos del sitio.'
+}
+async function api(path,method='GET',body){
+ if(demo)return demoStore(path,method,body)
+ const res=await fetch(path,{method,headers:{'Content-Type':'application/json','X-Hogar':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)})
+ if(!res.ok)throw new Error(({401:'Inicia sesión con tu correo y contraseña.',403:'Cuenta sin acceso. Revisa los miembros del hogar en Supabase.',409:'Otro dispositivo guardó cambios. Descarga tu respaldo y recarga antes de volver a editar.',413:'Archivo demasiado grande.',429:'Espera unos minutos para volver a ingresar.',503:'Falta configurar Render.'})[res.status]||'Revisa la conexión y la configuración de Supabase.',{cause:res.status})
+ return res.json()
+}
+function setLogo(url){
+ get('familyLogo').src=url||'/hogar.svg'
+ get('zoomLogo').src=get('logoLink').href=get('familyLogo').src
+ get('logoLink').download=url?'Administracion-del-Hogar.png':'Hogar.svg'
+ icon.href=get('familyLogo').src
+}
+async function loadHome(){
+ try{
+ const row=await api('/caja')
+ if(dirty&&revision!==row.revision)throw new Error('Hay otra versión. Descarga un respaldo antes de recargar.')
+ if(!dirty){data=row.datos;revision=row.revision;refresh();clearForm();render()}
+ setLogo(row.logo)
+ get('home').hidden=false;get('gate').hidden=true
+ if(dirty)await save()
+ else statusCloud.textContent=(demo?'Prueba · Datos en este navegador · Versión ':'Datos de Supabase · Versión ')+revision
+ }catch(e){get('loginMsg').textContent=e.message;get('gate').hidden=false}
+}
+get('signin').onsubmit=async e=>{
+ e.preventDefault();get('loginMsg').textContent='Verificando…'
+ try{await api('/login','POST',{email:get('email').value.trim(),password:get('password').value});get('password').value='';await loadHome()}
+ catch(e){get('loginMsg').textContent=e.message}
+}
+get('logout').onclick=async()=>{
+ if(dirty||busy)return alert('Descarga un respaldo o termina de guardar antes de salir.')
+ try{await api('/logout','POST',{});location.reload()}catch(e){alert(e.message)}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}})
+async function save(){
+ dirty=true;render()
+ if(busy)return
+ busy=true
+ try{
+ do{
+ dirty=false
+ statusCloud.textContent='Guardando…'
+ const result=await api('/caja','PUT',{revision,datos:data})
+ revision=result.revision
+ }while(dirty)
+ statusCloud.textContent=(demo?'Prueba · Guardado en este navegador · Versión ':'Guardado en Supabase · Versión ')+revision
+ }catch(e){
+ dirty=true;statusCloud.textContent='Sin guardar. '+e.message+' Descarga un respaldo.'
+ if(e.cause===401){get('gate').hidden=false;get('loginMsg').textContent='Sesión vencida. Ingresa para guardar.';scrollTo(0,0)}
+ }finally{busy=false;get('retry').hidden=!dirty}
+}
+get('retry').onclick=save
+get('uploadLogo').onchange=e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ if(file.size>4000000||file.type!=='image/png')return alert('Elige un PNG de hasta 4 MB.')
+ const reader=new FileReader()
+ reader.onload=async()=>{
+ if(busy||dirty)return alert('Guarda primero los movimientos.')
+ busy=true;get('home').inert=true
+ try{const result=await api('/logo','PUT',{revision,logo:reader.result});revision=result.revision;setLogo(reader.result);statusCloud.textContent='Logo guardado'}
+ catch(e){alert(e.message)}
+ finally{busy=false;get('home').inert=false;if(dirty)save()}
+ }
+ reader.readAsDataURL(file)
+}
+function parse(id){let s=get(id).value.trim().replace(',','.');return /^-?\d{1,10}(\.\d{1,2})?$/.test(s)?Math.round(Number(s)*100):NaN}
+const defaults={
+'Gastos fijos':['Alquiler','Pago de terrenos','Banco Mercantil','Banco Diaconía','Luz','Agua','Pensión'],
+'Pasanaco':['Pasanaco'],
+'Pedidos Ya':['Compra de facturas','Impuestos','Gasolina','Aceite','Crédito de megas'],
+'Gastos necesarios o alimentación':['Pollo','Carne','Arroz','Mantenimiento de motocicleta'],
+'Gustos no planificados':[],
+'Sin clasificar':[],
+'Ingresos':['Ingreso por QR','Ingreso efectivo','Ingreso emprendimiento']}
+let keys,groups;const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+function classify(x){
+let item=typeof x.item==='string'&&x.item.trim()?x.item.trim():x.name.split(' · ')[0].trim()
+if(x.n>0)return ['Ingresos',item]
+if(keys.slice(0,-1).includes(x.group))return [x.group,item]
+for(let g of keys.slice(0,4))for(let k of groups[g])if(norm(k)===norm(item))return [g,k]
+if('colorante|comino|trigo|avena|palta|romero|chia|ajo|frutilla|banana|mora|maracuya|tomate|cebolla|zanahoria|pimenton|apio|zapallo|huevos|saltenas|peque soda'.split('|').includes(norm(item)))return [keys[3],item]
+return [keys[5],item]}
+let tab=0
+const group=get('group'),item=get('item'),period=get('period')
+function catalog(v){
+let map=Object.assign(Object.create(null),defaults)
+for(let [g,k] of v.extra||[]){
+if(typeof g!=='string'||!g.trim()||typeof k!=='string'||g==='Ingresos')throw Error()
+map[g]=[...(map[g]||[]),...(k?[k]:[])]
+}
+return map}
+function refresh(){
+groups=catalog(data)
+keys=Object.keys(defaults).slice(0,-1).concat(Object.keys(groups).filter(k=>!Object.hasOwn(defaults,k)),'Ingresos')
+group.replaceChildren(...keys.slice(0,-1).map(k=>new Option(k,k)))}
+refresh()
+let addingGroup
+function ask(isGroup){
+addingGroup=isGroup;get('newName').value=''
+get('titleNew').textContent=isGroup?'Nuevo apartado':'Nuevo subapartado en '+group.value
+get('newBox').showModal()}
+get('plusGroup').onclick=()=>ask(true)
+get('plusItem').onclick=()=>ask(false)
+get('newForm').onsubmit=e=>{
+e.preventDefault()
+let k=get('newName').value.trim(),g=addingGroup?k:group.value
+if(!k)return alert('Escribe un nombre.')
+let existing=addingGroup?keys:Array.from(item.options,o=>o.value)
+if(existing.some(t=>norm(t)===norm(k)))return alert('Ese nombre ya existe.')
+data.extra??=[];data.extra.push([g,addingGroup?'':k])
+refresh();group.value=g;options();item.value=addingGroup?'':k;fields()
+get('newBox').close();save()}
+function calc(){
+let raw=get('qty').value.trim().replace(',','.'),cost=parse('value')
+let q=/^\d{1,8}(\.\d{1,3})?$/.test(raw)?Math.round(Number(raw)*1000):0
+let n=Number.isSafeInteger(q*cost)?Math.round(q*cost/1000):0
+get('computed').value=money(n>0?n:0)
+return {q,cost,n}}
+get('qty').oninput=get('value').oninput=calc
+function options(){
+let list=new Set(groups[group.value])
+for(let x of data.list){let [g,k]=classify(x);if(g===group.value)list.add(k)}
+item.replaceChildren(...Array.from(list,k=>new Option(k,k)),new Option('Otro concepto…',''))
+if(!groups[group.value].length)item.value=''
+fields()}
+function fields(){
+let custom=tab===1?get('incomeType').value==='otro':!item.value
+get('incomeBox').hidden=tab!==1
+get('incomeType').disabled=tab!==1
+get('incomeType').required=tab===1
+for(let id of ['cats','dateBox','qtyBox','sumBox','color','tagLabel'])get(id).hidden=tab===1
+get('qty').disabled=get('when').disabled=tab===1
+get('costLabel').textContent=tab===1?'Monto (Bs)':'C.U. (Bs)'
+get('grid').className=tab===1?'grid income':'grid'
+get('name').required=custom
+get('name').placeholder=custom?(tab===1?'Origen del ingreso':'Escribe el concepto'):'Detalle opcional'
+}
+group.onchange=options;item.onchange=fields;get("incomeType").onchange=fields
+function clearForm(){edit=-1;get('entry').reset();get('when').value=today();calc();get('cancel').hidden=true;get('submit').textContent=tab===1?'Agregar ingreso':'Agregar gasto';options()}
+function switchTab(i){tab=i;period.value=i>=3?'month':'day';clearForm();render()}
+function show(d){day.value=d||today();clearForm();render()}
+function startEdit(x,i){
+day.value=x.date;switchTab(x.n>0?1:0);edit=i
+let [g,k]=classify(x)
+if(tab===0){group.value=g;options();item.value=k;get('color').value=x.c||1}
+if(tab===1)get('incomeType').value=defaults.Ingresos.includes(x.incomeType)?x.incomeType:'otro'
+get('name').value=tab===1?(get('incomeType').value==='otro'?x.name:x.name===k?'':x.name.slice(k.length+3)):x.name===k?'':x.name.startsWith(k+' · ')?x.name.slice(k.length+3):x.name
+fields();get('tagD').checked=x.n<0&&x.excluirDiezmo===true;get('when').value=x.date;get('qty').value=String((x.q||1000)/1000).replace('.',',');get('value').value=((x.cost||Math.abs(x.n))/100).toFixed(2).replace('.',',');calc();get('submit').textContent='Guardar cambios';get('cancel').hidden=false;get('value').focus()}
+const bs=n=>'Bs '+money(n)
+function line(parent,...values){let r=parent.insertRow();for(let v of values)r.insertCell().textContent=v;return r}
+get('zoomLogo').src=get('logoLink').href=get('familyLogo').src
+const icon=document.createElement('link');icon.rel='icon';icon.href=get('familyLogo').src;document.head.append(icon)
+function flowReport(list,days,start,a,b,prefix){
+const target=get('flowDetails'),controls=get('flowButtons')
+target.replaceChildren();controls.replaceChildren()
+const grouped=new Map(),rows=[]
+for(let {x} of list){
+if(!grouped.has(x.date))grouped.set(x.date,[[],[]])
+grouped.get(x.date)[x.n>0?0:1].push(x)
+}
+const add=(label,value,style='plain')=>rows.push({label,value,style})
+let balance=start
+for(let [date,[income,expense]] of [...days].sort(([a],[b])=>a.localeCompare(b))){
+let parts=grouped.get(date)||[[],[]]
+add(date.split('-').reverse().join('/')+'   ·   Saldo inicial',bs(balance),'date')
+for(let j of [0,1]){
+add(j?'Gastos':'Ingresos',bs(j?expense:income),j?'expense':'income')
+if(!parts[j].length)add('Sin movimientos','')
+for(let x of parts[j]){
+let label=x.name
+if(j){
+label=classify(x)[0]+' · '+label
+if(x.q&&x.cost)label+='   ('+String(x.q/1000).replace('.',',')+' × '+bs(x.cost)+')'
+if(x.excluirDiezmo)label+='   [−D]'
+}
+add(label,bs(Math.abs(x.n)))
+}}
+balance+=income-expense
+add('Saldo final',bs(balance),'close')
+}
+if(!days.size)add('Sin movimientos en este período','')
+const table=document.createElement('table')
+for(let r of rows)line(table,r.label,r.value).className=r.style
+target.append(table)
+const palette={plain:['#ffffff','#243d51'],date:['#123e32','#ffffff'],income:['#d6f4e9','#095947'],expense:['#ffebe2','#903818'],close:['#e3edf5','#123e32']}
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+if(!ctx){controls.textContent='El navegador no admite la exportación PNG.';return}
+const font=style=>(style==='plain'?'400':'700')+' 25px Arial'
+let pages=[{h:0,lines:[]}],current=''
+for(let r of rows){
+ctx.font=font(r.style)
+if(r.style==='date')current=r.label.slice(0,10)
+let lines=[],s=''
+for(let ch of r.label){
+if(ctx.measureText(s+ch).width>800){let cut=s.lastIndexOf(' ');if(cut<12)cut=s.length;lines.push(s.slice(0,cut));s=s.slice(cut).trimStart()}
+s+=ch}
+lines.push(s)
+let page=pages.at(-1),h=26+lines.length*32
+if(page.h+h>5600){page={h:0,lines:[]};pages.push(page)
+if(r.style!=='date'){page.lines.push({style:'date',lines:[current+' · Continuación'],value:'',h:58});page.h=58}}
+page.lines.push({...r,lines,h});page.h+=h
+}
+let title=get('caption').textContent.split(' · ')[0]
+function paint(i){
+const page=pages[i]
+canvas.width=1200;canvas.height=page.h+320
+const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+const write=(s,x,y,size,color,align='left',width=1100)=>{ctx.font=size;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(s,x,y,width)}
+rect(0,0,1200,canvas.height,'#f1f5f7')
+rect(0,0,1200,130,'#123e32')
+ctx.drawImage(get('familyLogo'),32,8,112,114)
+rect(0,126,1200,4,'#c99a51')
+write('Administración del Hogar',168,54,'bold 39px Georgia','#fff3d9')
+write('FLUJO DIARIO',1156,52,'bold 22px Arial','#f6d69a','right')
+write(title,168,100,'26px Arial','#cde7ee')
+write('Página '+(i+1)+' de '+pages.length,1156,98,'22px Arial','white','right')
+;['Saldo inicial','Ingresos','Gastos','Saldo final'].forEach((t,k)=>{
+let x=44+k*282
+write(t,x,172,'23px Arial','#50667c')
+write(bs([start,a,b,start+a-b][k]),x,211,'bold 30px Arial',['#123e32','#095947','#903818','#123e32'][k],'left',260)})
+let y=240
+for(let r of page.lines){
+let [bg,fg]=palette[r.style]
+rect(32,y,1136,r.h-1,bg)
+r.lines.forEach((s,i)=>write(s,50,y+38+i*32,font(r.style),fg,'left',800))
+write(r.value,1150,y+38,font(r.style),fg,'right',285)
+y+=r.h}
+write('Importes en bolivianos (Bs)    ·    −D indica gastos excluidos del diezmo',44,y+48,'22px Arial','#50667c')
+return canvas}
+pages.forEach((page,i)=>{
+let button=document.createElement('button')
+button.textContent='Descargar PNG'+(pages.length>1?' · '+(i+1)+' de '+pages.length:'')
+button.onclick=async()=>{await get('familyLogo').decode();paint(i).toBlob(blob=>{
+if(!blob){alert('No se pudo generar el PNG. Prueba con un período más corto.');return}
+let link=document.createElement('a')
+link.href=URL.createObjectURL(blob)
+link.download='Flujo-'+(prefix||'historial')+(pages.length>1?'-'+(i+1):'')+'.png'
+document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+},'image/png')}
+controls.append(button)})
+}
+function render(){
+get("flowBox").hidden=get("flowButtons").hidden=tab!==2
+let d=day.value||today(),p=period.value,prefix=p==='all'?'':p==='month'?d.slice(0,7):d
+let a=0,b=0,start=data.start,body=get('rows'),report=get('report'),days=new Map(),totals=new Map()
+for(let g of keys)totals.set(g,new Map(groups[g].map(k=>[norm(k),{k,sum:0}])))
+body.replaceChildren();report.replaceChildren()
+get('entry').hidden=tab>1;get('ledger').hidden=tab>=3;get('tithes').hidden=tab!==4;get('balances').hidden=tab===4
+get('submit').disabled=false
+Array.from(get('tabs').children).forEach((el,i)=>el.classList.toggle('active',i===tab))
+get('opening').value=(start/100).toFixed(2).replace('.',',')
+get('historyDates').replaceChildren(new Option('Días registrados',''),...[...new Set(data.list.map(x=>x.date))].sort().reverse().map(t=>new Option(t.split('-').reverse().join('/'),t)))
+let list=[]
+data.list.forEach((x,i)=>{
+if(x.date<prefix)start+=x.n
+if(!x.date.startsWith(prefix))return
+list.push({x,i})
+if(x.n>0)a+=x.n;else b-=x.n
+let [g,k]=classify(x),m=totals.get(g),id=norm(k)
+if(!m.has(id))m.set(id,{k,sum:0})
+m.get(id).sum+=Math.abs(x.n)
+let v=days.get(x.date)||[0,0];v[x.n>0?0:1]+=Math.abs(x.n);days.set(x.date,v)
+})
+get('caption').textContent=(p==='all'?'Todo el historial':new Date(d+'T12:00').toLocaleDateString('es',p==='month'?{month:'long',year:'numeric'}:{dateStyle:'full'}))+(tab===4?' · Diezmo':' · Saldo anterior '+bs(start))
+get('inc').textContent=bs(a);get('out').textContent=bs(b);get('total').textContent=bs(start+a-b)
+if(tab===4){
+let marked=list.filter(({x})=>x.n<0&&x.excluirDiezmo===true).sort((a,b)=>b.x.date.localeCompare(a.x.date))
+let sum=0,parts=new Map(),rows=get('markedRows'),byGroup=get('byGroup')
+rows.replaceChildren();byGroup.replaceChildren()
+for(let {x} of marked){
+let g=classify(x)[0],part=parts.get(g)||{sum:0,count:0}
+sum-=x.n;part.sum-=x.n;part.count++;parts.set(g,part)
+line(rows,x.date.split('-').reverse().join('/'),g+' · '+x.name,money(-x.n))
+}
+for(let [g,v] of parts)line(byGroup,g,v.count,money(v.sum))
+let cierre=start+a-b,base=cierre+(b-sum)
+get('inicioD').textContent=bs(start)
+get('filaIngreso').hidden=a===0
+get('ingresoD').textContent=bs(a)
+get('incluidoD').textContent=bs(b-sum)
+get('markedSum').textContent=bs(sum)
+get('finalD').textContent=bs(cierre)
+get('baseD').textContent=bs(base)
+get('due').textContent=bs(Math.max(0,Math.round(base/10)))
+get('titheBreakdown').hidden=!marked.length
+get('titheHint').textContent='La base es el saldo final más los gastos considerados. Marca −D en Gastos para excluir un importe. El diezmo no se descuenta del saldo.'+(base<0?' Si la base es negativa, el diezmo es cero.':'')
+return}
+if(tab===3){
+for(let [g,m] of totals){
+if(g===keys[5]&&!m.size)continue
+let box=document.createElement('details'),title=document.createElement('summary'),t=document.createElement('table')
+box.open=true;box.className='box'
+let sum=0;for(let {k,sum:n} of m.values()){sum+=n;line(t,k,bs(n))}
+title.textContent=g+' · '+bs(sum);box.append(title,t);report.append(box)}
+return}
+get('ledger').className=tab===0?'expenses':''
+get('head').innerHTML=tab===0?'<th>Fecha</th><th>Detalle</th><th>Cantidad</th><th>C.U. (Bs)</th><th>Total (Bs)</th><th></th>':tab===2?'<th>Fecha</th><th>Inicial</th><th>Ingresos</th><th>Gastos</th><th>Final</th>':'<th>Fecha</th><th>Concepto</th><th>Monto</th><th></th>'
+let date=s=>s.split('-').reverse().join('/')
+if(tab===2){
+let running=start
+if(p==='day'&&!days.size)days.set(d,[0,0])
+for(let [s,[income,cost]] of [...days].sort(([x],[y])=>x.localeCompare(y))){
+line(body,date(s),money(running),money(income),money(cost),money(running+income-cost));running+=income-cost}
+flowReport(list,days,start,a,b,prefix)
+}else for(let {x,i} of list.sort((u,v)=>v.x.date.localeCompare(u.x.date))){
+if((x.n>0)!==(tab===1))continue
+let r=tab===0?line(body,date(x.date),classify(x)[0]+' · '+x.name,x.q?String(x.q/1000).replace('.',','):'—',x.cost?money(x.cost):'—',money(-x.n)):line(body,date(x.date),x.name,money(x.n));r.className='c'+x.c
+if(tab===0&&x.excluirDiezmo===true){let badge=document.createElement('span');badge.className='badgeD';badge.textContent='−D';badge.title='Excluido del diezmo';r.cells[1].prepend(badge)}
+let cell=r.insertCell()
+for(let label of ['Editar','Borrar']){let btn=document.createElement('button');btn.textContent=label;cell.append(btn);btn.onclick=()=>{
+if(label==='Editar')startEdit(x,i)
+else if(confirm('¿Borrar '+x.name+'?')){data.list.splice(i,1);clearForm();save()}
+}}}
+if(!body.rows.length)line(body,'Sin movimientos en este período.').cells[0].colSpan=5
+}
+get('entry').onsubmit=e=>{e.preventDefault()
+let detail=get('name').value.trim(),n=parse('value'),inc=tab===1,source=get('incomeType').value
+if(inc&&!source)return alert('Selecciona el tipo de ingreso.')
+let k=inc?(source==='otro'?detail:source):item.value||detail
+let unit=calc()
+if(!inc){
+if(unit.n<=0||!get('when').value)return alert('Indica una cantidad positiva de hasta tres decimales y un costo unitario positivo de hasta dos. El total debe ser al menos Bs 0,01.')
+n=unit.n
+if(k)day.value=get('when').value
+}
+if(!k||!(n>0)||!day.value)return alert('Revisa la fecha, el concepto y el monto positivo con hasta dos decimales.')
+let name=(inc?source!=='otro':item.value)&&detail?k+' · '+detail:k
+data.list[edit<0?data.list.length:edit]={...(inc?{incomeType:source}:{q:unit.q,cost:unit.cost,excluirDiezmo:get('tagD').checked}),name,item:k,group:inc?'Ingresos':group.value,date:day.value,n:inc?n:-n,c:inc?0:+get('color').value}
+let prev=group.value;clearForm();group.value=prev;options();save()}
+get('cancel').onclick=clearForm;day.onchange=()=>{if(!day.value)day.value=today();render()}
+get('historyDates').onchange=e=>{period.value='day';show(e.target.value)}
+period.onchange=render
+Array.from(get('tabs').children).forEach((el,i)=>el.onclick=()=>switchTab(i))
+clearForm()
+get('set').onclick=()=>{let n=parse('opening');if(isNaN(n))return alert('Saldo inválido');data.start=n;save()}
+get('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='Caja-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+get('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value=''
+try{let v=JSON.parse(await f.text());if(!Number.isSafeInteger(v.start)||!Array.isArray(v.list)||!v.list.every(x=>typeof x.name==='string'&&typeof x.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&new Date(x.date).toISOString().startsWith(x.date)&&Number.isSafeInteger(x.n)&&x.n!==0&&[0,1,2,3].includes(x.c)))throw Error()
+if(v.extra!==undefined&&(!Array.isArray(v.extra)||!v.extra.every(Array.isArray)))throw Error();catalog(v);if(confirm('¿Reemplazar los datos actuales por los '+v.list.length+' movimientos del respaldo?')){data=v;refresh();clearForm();period.value='all';save()}}catch{alert('El respaldo no es válido.')}}
+loadHome()
+</script></html>
