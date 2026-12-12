@@ -6,3 +6,4 @@ node_modules/
 *.png
 *.jpeg
 Caja-*.json
+!public/emblema.png

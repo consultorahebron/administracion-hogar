@@ -49,7 +49,7 @@ También puedes elegir New → Blueprint y conectar el mismo repositorio. render
 
 ## 3. Primer acceso y migración
 
-- Abre la dirección HTTPS del servicio. Inicia sesión. Al pie de la página elige el logo familiar PNG de hasta 4 MB. No lo agregues al repositorio. La foto original del cuaderno queda en el HTML local.
+- Abre la dirección HTTPS del servicio. Inicia sesión. El emblema predeterminado es público. Pulsa el emblema para seleccionar un PNG personalizado de hasta 4 MB. La foto original del cuaderno queda en el HTML local.
 - El proyecto empieza en cero. Para importar movimientos abre el archivo anterior en el navegador donde aún aparezcan, descarga el respaldo JSON y usa Restaurar respaldo en el servicio. Restaurar reemplaza los datos compartidos. Hazlo una sola vez. No hay recuperación automática de datos que ya no existan en el celular.
 - Prueba con un importe pequeño, espera la confirmación de guardado y verifica el movimiento desde otro navegador con una cuenta autorizada. Bórralo después de comprobarlo.
 - Usa Actualizar datos antes de editar desde otro dispositivo. El sistema guarda el libro completo y rechaza escrituras de versiones antiguas. No combina cambios en tiempo real. Si hay conflicto, descarga el respaldo pendiente, recarga y vuelve a introducir tus cambios. Evita restaurar un respaldo antiguo sobre datos nuevos.

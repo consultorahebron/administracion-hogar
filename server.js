@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const home=readFileSync(new URL('./public/index.html',import.meta.url))
-const logo=readFileSync(new URL('./public/hogar.svg',import.meta.url))
+const logo=readFileSync(new URL('./public/emblema.png',import.meta.url))
 export function app(env=process.env,request=fetch){
  const base=(env.SUPABASE_URL||'').replace(/\/$/,'')
  const apikey=env.SUPABASE_PUBLISHABLE_KEY||''
@@ -17,9 +17,9 @@ export function app(env=process.env,request=fetch){
   res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
   const route=req.method+' '+req.url
   if(route==='GET /health')return send(demo||configured?200:503,{configured,demo})
-  if(route==='GET /'||route==='HEAD /'||route==='GET /hogar.svg'){
-   let image=req.url==='/hogar.svg'
-   res.writeHead(200,{'Content-Type':image?'image/svg+xml':'text/html; charset=utf-8'})
+  if(route==='GET /'||route==='HEAD /'||route==='GET /emblema.png'||route==='HEAD /emblema.png'){
+   let image=req.url==='/emblema.png'
+   res.writeHead(200,{'Content-Type':image?'image/png':'text/html; charset=utf-8'})
    return res.end(image?logo:page)
   }
   if(demo)return send(404,{})

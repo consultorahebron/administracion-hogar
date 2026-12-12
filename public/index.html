@@ -48,7 +48,7 @@ nav button.active{box-shadow:inset 0 -3px #c89a51}
 @media print{.brand{color:#123e32}.brand #crest{display:block}#familyLogo{width:90px}.brand em,.brand small{color:#75521e}}
 </style>
 <div id=gate><form id=signin style="max-width:420px;margin:8vh auto;display:grid"><h1>Administración del Hogar</h1><label>Correo <input type=email id=email autocomplete=username required></label><label>Contraseña <input type=password id=password autocomplete=current-password required></label><button>Iniciar sesión</button><p id=loginMsg role=status>Conectando…</p></form></div>
-<main hidden id=home><header class="brand"><button id=crest aria-label="Ampliar y descargar el emblema familiar" onclick="get('seal').showModal()"><img id=familyLogo alt="Emblema familiar" src="/hogar.svg"></button>
+<main hidden id=home><header class="brand"><button id=crest aria-label="Ampliar y descargar el emblema familiar" onclick="get('seal').showModal()"><img id=familyLogo alt="Emblema familiar" src="/emblema.png"></button>
 <div><small>FINANZAS FAMILIARES</small><h1>Administración <em>del Hogar</em></h1><p>Proverbios 24:3-4</p></div>
 <button id=logout>Cerrar sesión</button></header>
 <dialog id=seal><img id=zoomLogo alt="Administración del Hogar"><button type=button onclick="get('uploadLogo').click()">Elegir logo familiar</button> <a id=logoLink download="Administracion-del-Hogar.png">Descargar logo PNG</a> <button onclick="get('seal').close()">Cerrar</button></dialog><p id=cloudStatus role=status></p><button hidden id=retry>Reintentar guardado</button> <button onclick="location.reload()">Actualizar datos</button><nav id=tabs><button>Gastos</button><button>Ingresos</button><button>Flujo diario</button><button>Resumen</button><button>Diezmo</button></nav>
@@ -144,9 +144,9 @@ async function api(path,method='GET',body){
  return res.json()
 }
 function setLogo(url){
- get('familyLogo').src=url||'/hogar.svg'
+ get('familyLogo').src=url||'/emblema.png'
  get('zoomLogo').src=get('logoLink').href=get('familyLogo').src
- get('logoLink').download=url?'Administracion-del-Hogar.png':'Hogar.svg'
+ get('logoLink').download='Administracion-del-Hogar.png'
  icon.href=get('familyLogo').src
 }
 async function loadHome(){

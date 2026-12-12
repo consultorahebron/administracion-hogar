@@ -62,6 +62,6 @@ test('Emblema del encabezado y del reporte PNG',async t=>{
  const path=html.match(/id=familyLogo[^>]+src="([^"]+)"/)[1]
  const response=await fetch(base+path)
  assert.equal(response.status,200)
- assert.equal(response.headers.get('content-type'),'image/svg+xml')
+ assert.equal(response.headers.get('content-type'),'image/png')
  assert.deepEqual(Buffer.from(await response.arrayBuffer()),readFileSync('public'+path))
 })
