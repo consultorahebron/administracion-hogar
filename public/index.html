@@ -51,7 +51,7 @@ nav button.active{box-shadow:inset 0 -3px #c89a51}
 <main hidden id=home><header class="brand"><button id=crest aria-label="Ampliar y descargar el emblema familiar" onclick="get('seal').showModal()"><img id=familyLogo alt="Emblema familiar" src="/hogar.svg"></button>
 <div><small>FINANZAS FAMILIARES</small><h1>Administración <em>del Hogar</em></h1><p>Proverbios 24:3-4</p></div>
 <button id=logout>Cerrar sesión</button></header>
-<dialog id=seal><img id=zoomLogo alt="Administración del Hogar"><a id=logoLink download="Administracion-del-Hogar.png">Descargar logo PNG</a> <button onclick="get('seal').close()">Cerrar</button></dialog><p id=cloudStatus role=status></p><button hidden id=retry>Reintentar guardado</button> <button onclick="location.reload()">Actualizar datos</button><nav id=tabs><button>Gastos</button><button>Ingresos</button><button>Flujo diario</button><button>Resumen</button><button>Diezmo</button></nav>
+<dialog id=seal><img id=zoomLogo alt="Administración del Hogar"><button type=button onclick="get('uploadLogo').click()">Elegir logo familiar</button> <a id=logoLink download="Administracion-del-Hogar.png">Descargar logo PNG</a> <button onclick="get('seal').close()">Cerrar</button></dialog><p id=cloudStatus role=status></p><button hidden id=retry>Reintentar guardado</button> <button onclick="location.reload()">Actualizar datos</button><nav id=tabs><button>Gastos</button><button>Ingresos</button><button>Flujo diario</button><button>Resumen</button><button>Diezmo</button></nav>
 <input type=date id=day aria-label=Fecha><button onclick="period.value='day';show(today())">Hoy</button>
 <select id=historyDates aria-label=Historial></select>
 <select id=period aria-label="Período"><option value=day>Día seleccionado</option><option value=month>Mes seleccionado</option><option value=all>Todo el historial</option></select>
@@ -197,7 +197,7 @@ get('uploadLogo').onchange=e=>{
  reader.onload=async()=>{
  if(busy||dirty)return alert('Guarda primero los movimientos.')
  busy=true;get('home').inert=true
- try{const result=await api('/logo','PUT',{revision,logo:reader.result});revision=result.revision;setLogo(reader.result);statusCloud.textContent='Logo guardado'}
+ try{const result=await api('/logo','PUT',{revision,logo:reader.result});revision=result.revision;setLogo(reader.result);get('seal').close();statusCloud.textContent=demo?'Logo guardado en este navegador':'Logo guardado para la familia'}
  catch(e){alert(e.message)}
  finally{busy=false;get('home').inert=false;if(dirty)save()}
  }

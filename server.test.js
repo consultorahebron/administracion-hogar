@@ -50,3 +50,18 @@ test('Prueba anónima aislada del almacenamiento familiar',async t=>{
  assert.match(await (await fetch(base)).text(),/const demo=true/)
  assert.equal((await fetch(base+'/caja')).status,404)
 })
+
+test('Emblema del encabezado y del reporte PNG',async t=>{
+ const server=app({DEMO_MODE:'true'})
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+ t.after(()=>server.close())
+ const base='http://127.0.0.1:'+server.address().port
+ const html=await (await fetch(base)).text()
+ assert.ok(html.includes('Elegir logo familiar'))
+ assert.ok(html.includes("ctx.drawImage(get('familyLogo')"))
+ const path=html.match(/id=familyLogo[^>]+src="([^"]+)"/)[1]
+ const response=await fetch(base+path)
+ assert.equal(response.status,200)
+ assert.equal(response.headers.get('content-type'),'image/svg+xml')
+ assert.deepEqual(Buffer.from(await response.arrayBuffer()),readFileSync('public'+path))
+})
